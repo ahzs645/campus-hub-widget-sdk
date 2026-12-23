@@ -28,7 +28,7 @@ export default function ThemedText({
   children,
   ...rest
 }: ThemedTextProps) {
-  const base = color === 'white' ? '#ffffff' : theme[color];
+  const base = color === 'white' ? 'var(--widget-ink, #ffffff)' : theme[color];
   const textColor = opacity && color !== 'white' ? `${base}${opacity}` : base;
 
   return (

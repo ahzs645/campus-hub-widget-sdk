@@ -1,4 +1,5 @@
 import { CSSProperties, HTMLAttributes, forwardRef } from 'react';
+import { inkStyle } from '../../lib/appearance';
 
 interface DarkContainerProps extends HTMLAttributes<HTMLDivElement> {
   /** Background color. Default: '#1B1B1D' */
@@ -25,6 +26,7 @@ const DarkContainer = forwardRef<HTMLDivElement, DarkContainerProps>(
         ref={ref}
         className={`w-full h-full overflow-hidden ${className}`}
         style={{
+          ...inkStyle(bg),
           backgroundColor: bg,
           backgroundImage: 'linear-gradient(var(--widget-theme-tint, transparent), var(--widget-theme-tint, transparent))',
           borderRadius: radius,

@@ -88,6 +88,25 @@ reports `stale: true` when it served an expired entry after a failed request.
 
 ---
 
+## Light and dark
+
+A display can be light or dark, change by time, and give one widget its own
+colours. Your widget is told through `theme`; it has no switch of its own.
+
+- Use `theme.background`, `theme.primary` and `theme.accent`, not fixed colours.
+- Write ink as white: `text-white`, `text-white/70`, `bg-white/10`. On a light
+  surface the host turns these near-black. In inline styles use
+  `var(--widget-ink, #ffffff)`.
+- Over a photo, video or a badge of your own colour, set the ink for that surface:
+  `style={inkStyle('#7a1020')}`, or `style={DARK_SURFACE}` over dark imagery.
+- A surface that must stay white (a QR code, paper) is `bg-[#ffffff]`.
+- Accent as text can be unreadable. `readableText(surface, theme.accent)` returns
+  the accent where it works and black or white where it does not.
+- If you paint a panel of a fixed colour, let the chosen one win:
+  `background: var(--widget-surface, #101d2b)`. `--widget-accent` works the same way.
+- Keep text at `/70` or stronger when it carries meaning, and look at the widget on
+  both `#022b21` and `#ffffff` before shipping.
+
 ## Shared Sources workflow
 
 Live provider endpoints belong in the host's **Sources** library and source

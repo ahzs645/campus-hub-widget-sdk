@@ -311,3 +311,18 @@ export {
   type SignalingRole,
 } from './lib/signaling';
 
+export {
+  DARK_SURFACE,
+  contrastRatio,
+  inkStyle,
+  mixColors,
+  normalizeCounterTheme,
+  normalizeWidgetAppearance,
+  readableText,
+  themeForTone,
+  themeTone,
+  widgetSurfaceStyle,
+  widgetTheme,
+  type ThemeTone,
+  type WidgetAppearance,
+} from './lib/appearance';
