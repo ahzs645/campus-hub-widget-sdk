@@ -151,6 +151,11 @@ export interface WidgetManifestEntry {
   previewProps?: Record<string, unknown>;
   /** Source types this widget can consume. Omit = no source picker shown. */
   acceptsSources?: SourceBinding[];
+  /**
+   * Names one placed copy from its settings, for a widget that boards use many
+   * times. Without it, editor lists show the widget's own name for every copy.
+   */
+  instanceLabel?: (props: Record<string, unknown>) => string | undefined;
 }
 
 /**
@@ -220,6 +225,11 @@ export interface WidgetDefinition {
   previewProps?: Record<string, unknown>;
   /** Source types this widget can consume. Omit = no source picker shown. */
   acceptsSources?: SourceBinding[];
+  /**
+   * Names one placed copy from its settings, for a widget that boards use many
+   * times. Without it, editor lists show the widget's own name for every copy.
+   */
+  instanceLabel?: (props: Record<string, unknown>) => string | undefined;
 }
 
 // --- Registries -------------------------------------------------------------
@@ -381,6 +391,15 @@ export function getWidgetManifest(type: string): WidgetManifestEntry | undefined
 /** Metadata for every registered widget. Safe to call on a display. */
 export function getAllWidgetManifests(): WidgetManifestEntry[] {
   return Array.from(manifestRegistry.values());
+}
+
+/** What an editor should call a placed widget: its own label, else the widget's name. */
+export function getWidgetLabel(widget: {
+  type: string;
+  props?: Record<string, unknown>;
+}): string {
+  const manifest = manifestRegistry.get(widget.type);
+  return manifest?.instanceLabel?.(widget.props ?? {}) || manifest?.name || widget.type;
 }
 
 export function buildWidgetInitialProps(

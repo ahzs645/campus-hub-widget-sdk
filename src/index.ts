@@ -3,6 +3,7 @@ export {
   defineWidget,
   registerWidgetModule,
   type RegisterWidgetModuleOptions,
+  getWidgetLabel,
   getWidgetManifest,
   getAllWidgetManifests,
   getWidgetOptionsLoader,
