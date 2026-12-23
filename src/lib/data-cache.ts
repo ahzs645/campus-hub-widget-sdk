@@ -141,13 +141,27 @@ export function buildProxyUrl(targetUrl: string): string {
   return `${base}/?url=${encodeURIComponent(trimmedTargetUrl)}`;
 }
 
+/**
+ * The provider's name for messages. Widgets print these on public screens, and
+ * the rest of an address can hold an API key or a private calendar ID.
+ */
+function sourceName(url: string): string {
+  try {
+    const parsed = new URL(url, 'http://localhost');
+    const target = SYSTEM_CORS_PROXY && url.startsWith(SYSTEM_CORS_PROXY.replace(/\/?\??(?:url=)?$/i, '')) ? parsed.searchParams.get('url') : null;
+    return (target ? new URL(target) : parsed).hostname;
+  } catch {
+    return 'The source';
+  }
+}
+
 const inFlight = new Map<string, Promise<string>>();
 
 /** Widgets on one page asking for the same plain GET share a single request. */
 function requestText(url: string, fetchInit: RequestInit | undefined, timeoutMs: number): Promise<string> {
   const load = async () => {
     const response = await fetch(url, withTimeout(fetchInit, timeoutMs));
-    if (!response.ok) throw new Error(`Failed to fetch ${url}`);
+    if (!response.ok) throw new Error(`${sourceName(url)} answered with error ${response.status}`);
     return response.text();
   };
   // Custom methods, headers and signals belong to a single caller.

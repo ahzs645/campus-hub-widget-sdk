@@ -33,6 +33,13 @@ describe('buildProxyUrl', () => {
 });
 
 describe('fetchTextWithCache', () => {
+  it('names only the provider when a request fails, never the key in its address', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('', { status: 401 })));
+    const failure = fetchTextWithCache('https://api.example.com/private/room?appid=SECRET', { allowStale: false });
+    await expect(failure).rejects.toThrow(/^api\.example\.com answered with error 401$/);
+    vi.unstubAllGlobals();
+  });
+
   afterEach(() => vi.unstubAllGlobals());
 
   it('shares one request between widgets asking for the same URL at once', async () => {
