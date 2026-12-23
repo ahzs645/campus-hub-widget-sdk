@@ -141,6 +141,25 @@ export function buildProxyUrl(targetUrl: string): string {
   return `${base}/?url=${encodeURIComponent(trimmedTargetUrl)}`;
 }
 
+const inFlight = new Map<string, Promise<string>>();
+
+/** Widgets on one page asking for the same plain GET share a single request. */
+function requestText(url: string, fetchInit: RequestInit | undefined, timeoutMs: number): Promise<string> {
+  const load = async () => {
+    const response = await fetch(url, withTimeout(fetchInit, timeoutMs));
+    if (!response.ok) throw new Error(`Failed to fetch ${url}`);
+    return response.text();
+  };
+  // Custom methods, headers and signals belong to a single caller.
+  if (fetchInit) return load();
+  const key = `${timeoutMs}:${url}`;
+  const current = inFlight.get(key);
+  if (current) return current;
+  const work = load().finally(() => inFlight.delete(key));
+  inFlight.set(key, work);
+  return work;
+}
+
 /**
  * Fetch text with a fresh-for-`ttlMs` cache (memory + localStorage).
  *
@@ -161,9 +180,7 @@ export async function fetchTextWithCache(
   }
 
   try {
-    const response = await fetch(url, withTimeout(fetchInit, timeoutMs));
-    if (!response.ok) throw new Error(`Failed to fetch ${url}`);
-    const text = await response.text();
+    const text = await requestText(url, fetchInit, timeoutMs);
     setCacheEntry(key, text, ttlMs);
     return { text, fromCache: false, stale: false };
   } catch (error) {

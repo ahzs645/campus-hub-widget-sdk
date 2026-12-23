@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { buildProxyUrl, getCorsProxyUrl } from './data-cache';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { buildProxyUrl, fetchTextWithCache, getCorsProxyUrl } from './data-cache';
 
 describe('buildProxyUrl', () => {
   it('does not proxy app-local URLs', () => {
@@ -29,5 +29,31 @@ describe('buildProxyUrl', () => {
 
     const base = proxyUrl.replace(/\/?\??(?:url=)?$/i, '');
     expect(buildProxyUrl(targetUrl)).toBe(`${base}/?url=${encodeURIComponent(targetUrl)}`);
+  });
+});
+
+describe('fetchTextWithCache', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('shares one request between widgets asking for the same URL at once', async () => {
+    const fetchMock = vi.fn(async () => new Response('data'));
+    vi.stubGlobal('fetch', fetchMock);
+    const results = await Promise.all(['a', 'b', 'c'].map((cacheKey) =>
+      fetchTextWithCache('https://example.com/shared', { cacheKey })));
+    expect(results.map((result) => result.text)).toEqual(['data', 'data', 'data']);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('retries after a shared failure and keeps custom requests separate', async () => {
+    const fetchMock = vi.fn(async () => new Response('no', { status: 503 }));
+    vi.stubGlobal('fetch', fetchMock);
+    const failing = 'https://example.com/failing';
+    await Promise.allSettled([fetchTextWithCache(failing), fetchTextWithCache(failing)]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    fetchMock.mockImplementation(async () => new Response('ok'));
+    expect((await fetchTextWithCache(failing)).text).toBe('ok');
+    await Promise.all([1, 2].map((id) => fetchTextWithCache('https://example.com/post', {
+      cacheKey: `post-${id}`, fetchInit: { method: 'POST', body: String(id) } })));
+    expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 });
